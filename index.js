@@ -601,6 +601,22 @@ async function bufferOnlyUpdate(station) {
 
         await saveBufferState(station, buf);
 
+        // Store one point per cron minute solely for rainfall spells. This is
+        // intentionally separate from weather_history, which is written by
+        // the 10-minute archive flow and must not decide spell boundaries.
+        await ensureRainStatisticsTables();
+        await pool.query(`
+            INSERT INTO rain_spell_samples (station_id, sample_time, daily_rain_mm, rain_rate_mmh)
+            VALUES ($1, date_trunc('minute', NOW()), $2, $3)
+            ON CONFLICT (station_id, sample_time) DO UPDATE SET
+                daily_rain_mm = EXCLUDED.daily_rain_mm,
+                rain_rate_mmh = EXCLUDED.rain_rate_mmh
+        `, [
+            station.id,
+            Math.max(0, dailyRainInches * 25.4),
+            Math.max(0, Number(buf.lastCalculatedRate) * 25.4 || 0)
+        ]);
+
         st.lastFetchTime = now;
         return { ok: true, buffered: true, station: station.id, currentRate: buf.lastCalculatedRate };
 
@@ -667,6 +683,13 @@ function ensureRainStatisticsTables() {
                 strongest_spell_peak_mmh NUMERIC(10,2) NOT NULL DEFAULT 0,
                 strongest_spell_total_mm NUMERIC(10,2) NOT NULL DEFAULT 0,
                 PRIMARY KEY (station_id, record_date)
+            );
+            CREATE TABLE IF NOT EXISTS rain_spell_samples (
+                station_id    TEXT        NOT NULL,
+                sample_time   TIMESTAMPTZ NOT NULL,
+                daily_rain_mm NUMERIC(10,2) NOT NULL,
+                rain_rate_mmh NUMERIC(10,2) NOT NULL DEFAULT 0,
+                PRIMARY KEY (station_id, sample_time)
             );
         `).catch(err => { rainStatisticsTablesReady = null; throw err; });
     }
@@ -858,7 +881,9 @@ async function getImdLive(station, yearlyMm, dailyMm, nowMs) {
     };
 }
 
-const RAIN_SPELL_DRY_GAP_MS = 10 * 60 * 1000;
+// Samples are recorded by the one-minute buffer cron. A spell only closes
+// after fifteen continuous dry minutes; a later wet sample starts a new one.
+const RAIN_SPELL_DRY_GAP_MS = 15 * 60 * 1000;
 
 function calculateRainSpellStats(rows, nowMs = Date.now()) {
     const spells = [];
@@ -882,7 +907,10 @@ function calculateRainSpellStats(rows, nowMs = Date.now()) {
         const increment = Number.isFinite(cumulative) && Number.isFinite(previousCumulative)
             ? Math.max(0, cumulative - previousCumulative) : 0;
         const rate = Math.max(0, Number(point.rate) || 0);
-        const isWet = increment > 0.001 || rate > 0.001;
+        // A new daily-total increment is the source of truth. The rate is
+        // used only for the first minute sample, before a prior cumulative
+        // value exists, so a decaying rate can never stretch a spell.
+        const isWet = increment > 0.001 || (!previous && rate > 0.001);
 
         if (isWet) {
             if (active && at - active.lastWetAt > RAIN_SPELL_DRY_GAP_MS) closeActiveSpell();
@@ -907,13 +935,10 @@ function calculateRainSpellStats(rows, nowMs = Date.now()) {
 
     const completed = currentSpell ? [...spells, currentSpell] : spells;
     const longest = completed.reduce((best, spell) => !best || spell.durationMinutes > best.durationMinutes ? spell : best, null);
-    const strongest = completed.reduce((best, spell) => !best || spell.peakRate > best.peakRate ? spell : best, null);
-
     return {
         spellCount: completed.length,
         currentSpell,
-        longestSpell: longest,
-        strongestSpell: strongest
+        longestSpell: longest
     };
 }
 
@@ -1160,44 +1185,40 @@ try {
     // Midnight rollup — runs INSIDE transaction
     let didRollup = false;
     if (hour === 0 && minute < 30 && st.lastArchivedDate !== todayISTStr) {
-        // Calculate rain spells while the detailed readings still exist. They
-        // are then saved permanently before the normal raw-history cleanup.
+        // Calculate completed spells from the one-minute sample timeline,
+        // then preserve them before pruning yesterday's minute samples.
         const spellRows = (await client.query(`
-            SELECT time, daily_rain_in, rain_rate_in
-            FROM weather_history
+            SELECT sample_time, daily_rain_mm, rain_rate_mmh
+            FROM rain_spell_samples
             WHERE station_id = $1
-              AND (time AT TIME ZONE 'Asia/Kolkata')::date < $2::date
-            ORDER BY time ASC
+              AND (sample_time AT TIME ZONE 'Asia/Kolkata')::date < $2::date
+            ORDER BY sample_time ASC
         `, [station.id, todayISTStr])).rows;
         const spellDays = new Map();
         spellRows.forEach(row => {
-            const recordDate = new Date(row.time).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            const recordDate = new Date(row.sample_time).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
             if (!spellDays.has(recordDate)) spellDays.set(recordDate, []);
             spellDays.get(recordDate).push({
-                time: row.time,
-                daily: Number(row.daily_rain_in) * 25.4,
-                rate: Math.max(0, Number(row.rain_rate_in) * 25.4 || 0)
+                time: row.sample_time,
+                daily: Number(row.daily_rain_mm),
+                rate: Math.max(0, Number(row.rain_rate_mmh) || 0)
             });
         });
         for (const [recordDate, points] of spellDays) {
             const spellStats = calculateRainSpellStats(points, new Date(`${recordDate}T23:59:59+05:30`).getTime());
             const longest = spellStats.longestSpell || {};
-            const strongest = spellStats.strongestSpell || {};
             await client.query(`
                 INSERT INTO rain_daily_statistics
                     (station_id, record_date, spell_count, longest_spell_minutes,
-                     longest_spell_total_mm, strongest_spell_peak_mmh, strongest_spell_total_mm)
-                VALUES ($1, $2::date, $3, $4, $5, $6, $7)
+                     longest_spell_total_mm)
+                VALUES ($1, $2::date, $3, $4, $5)
                 ON CONFLICT (station_id, record_date) DO UPDATE SET
                     spell_count = EXCLUDED.spell_count,
                     longest_spell_minutes = EXCLUDED.longest_spell_minutes,
-                    longest_spell_total_mm = EXCLUDED.longest_spell_total_mm,
-                    strongest_spell_peak_mmh = EXCLUDED.strongest_spell_peak_mmh,
-                    strongest_spell_total_mm = EXCLUDED.strongest_spell_total_mm
+                    longest_spell_total_mm = EXCLUDED.longest_spell_total_mm
             `, [
                 station.id, recordDate, spellStats.spellCount,
-                longest.durationMinutes || 0, longest.totalMm || 0,
-                strongest.peakRate || 0, strongest.totalMm || 0
+                longest.durationMinutes || 0, longest.totalMm || 0
             ]);
         }
 
@@ -1226,6 +1247,12 @@ try {
             DELETE FROM weather_history 
             WHERE station_id = $1 
               AND (time AT TIME ZONE 'Asia/Kolkata')::date < $2::date
+        `, [station.id, todayISTStr]);
+
+        await client.query(`
+            DELETE FROM rain_spell_samples
+            WHERE station_id = $1
+              AND (sample_time AT TIME ZONE 'Asia/Kolkata')::date < $2::date
         `, [station.id, todayISTStr]);
 
         // Buffer reset inside the same transaction, so it only happens with the rollup.
@@ -1548,8 +1575,20 @@ app.get("/api/rain-focus", async (req, res) => {
         const key = d => d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
         const rolling = rows.map((end,j) => { let i=j-1; while(i>=0 && end.time-rows[i].time<3600000)i--; if(i<0)return null; const start=rows[i]; let amount=key(start.time)===key(end.time)?end.daily-start.daily:(Math.max(...rows.slice(i,j+1).filter(x=>key(x.time)===key(start.time)).map(x=>x.daily))-start.daily+end.daily); return Math.max(0,amount); }).filter(x=>x!==null);
         const todayKey = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' });
-        const todayRows = rows.filter(row => key(row.time) === todayKey);
-        const spellStats = calculateRainSpellStats(todayRows);
+        // Spell count and duration deliberately use one-minute cron samples,
+        // never the ten-minute weather-history archive points.
+        const spellRows = (await pool.query(`
+            SELECT sample_time, daily_rain_mm, rain_rate_mmh
+            FROM rain_spell_samples
+            WHERE station_id = $1
+              AND (sample_time AT TIME ZONE 'Asia/Kolkata')::date = $2::date
+            ORDER BY sample_time ASC
+        `, [s.id, todayKey])).rows.map(r => ({
+            time: new Date(r.sample_time),
+            daily: Number(r.daily_rain_mm),
+            rate: Math.max(0, Number(r.rain_rate_mmh) || 0)
+        }));
+        const spellStats = calculateRainSpellStats(spellRows);
         const rainyDaysResult = await pool.query(`
             SELECT COUNT(*)::int AS rainy_days
             FROM imd_rain_daily
@@ -1571,7 +1610,6 @@ app.get("/api/rain-focus", async (req, res) => {
             spellsToday: spellStats.spellCount,
             currentSpell: spell(spellStats.currentSpell),
             longestSpell: spell(spellStats.longestSpell),
-            strongestSpell: spell(spellStats.strongestSpell),
             series: rows.slice(-48).map(r=>({time:r.time.toISOString(),rate:Number(r.rate.toFixed(1)),rain:Number(r.daily.toFixed(1))}))
         });
     } catch(e) { res.status(503).json({error:e.message}); }
@@ -3578,6 +3616,8 @@ body:not(.is-night) .dashboard-nav-link.dashboard-mode-tile.active .mode-icon { 
 .rain-spell-grid > div::before { display:none; }
 .rain-spell-grid > div + div { border-left-color:rgba(125,211,252,.16); }
 .rain-spell-grid strong { margin-top:8px; font-size:22px; }
+/* Four focused spell metrics after removing Strongest Spell. */
+.rain-spell-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 body:not(.is-night).dashboard-layout-rain .rain-spell-grid { border-color:#bfdbfe; background:radial-gradient(350px 130px at 0% 100%,rgba(45,212,191,.14),transparent 72%),radial-gradient(320px 150px at 100% 0%,rgba(56,189,248,.16),transparent 70%),linear-gradient(105deg,rgba(255,255,255,.92),rgba(240,249,255,.80)); box-shadow:0 18px 34px -29px rgba(15,23,42,.40),inset 0 1px 0 rgba(255,255,255,.98); }
 body:not(.is-night).dashboard-layout-rain .rain-spell-grid > div + div { border-left-color:#d7e2ed; }
 
@@ -3623,6 +3663,13 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
   .rain-focus-totals>div:nth-child(1),.rain-focus-totals>div:nth-child(2){grid-column:span 3}
   .rain-focus-totals>div:nth-child(3),.rain-focus-totals>div:nth-child(4),.rain-focus-totals>div:nth-child(5){grid-column:span 2}
   .rain-spell-grid > div{padding:14px 12px}.rain-spell-grid > div + div{border-left-color:rgba(125,211,252,.16)}body:not(.is-night).dashboard-layout-rain .rain-spell-grid > div + div{border-left-color:#d7e2ed}
+}
+
+@media(max-width:767px){
+  .rain-spell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rain-spell-grid > div:nth-child(3),.rain-spell-grid > div:nth-child(4){border-top:1px solid rgba(125,211,252,.15)}
+  .rain-spell-grid > div:nth-child(3){border-left:0}
+  body:not(.is-night).dashboard-layout-rain .rain-spell-grid > div:nth-child(3),body:not(.is-night).dashboard-layout-rain .rain-spell-grid > div:nth-child(4){border-top-color:#cbd5e1}
 }
 
 /* Mobile only: a balanced 2 + 3 rainfall-metric grid with laser dividers. */
@@ -3901,7 +3948,7 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
                         <div class="rain-focus-top"><div><span class="rain-focus-kicker">Rain intensity</span><strong id="rainFocusState" class="rain-focus-state">Dry conditions</strong></div></div>
                         <div class="rain-bands"><span data-band="light">Light<b>0–10 mm/h</b></span><span data-band="moderate">Moderate<b>10–40 mm/h</b></span><span data-band="heavy">Heavy<b>40–80 mm/h</b></span><span data-band="very-heavy">Very heavy<b>80–120 mm/h</b></span><span data-band="extreme">Extreme<b>120+ mm/h</b></span></div>
                         <div class="rain-focus-totals"><div><span>Last 1 hour</span><strong id="rfLastHour">—</strong><small> mm</small></div><div><span>Highest 1 hour</span><strong id="rfPeakHour">—</strong><small> mm</small></div><div><span>Monthly</span><strong id="rfMonth">—</strong><small> mm</small></div><div><span id="rfSeasonLabel">Season</span><strong id="rfSeason">—</strong><small> mm</small></div><div><span>Yearly</span><strong id="rfYear">—</strong><small> mm</small></div></div>
-                        <div class="rain-spell-insights" aria-label="Rain day insights"><h3>Rain day insights</h3><div class="rain-spell-grid"><div><span>Rainy days</span><strong id="rfRainyDays">—</strong></div><div><span>Spells today</span><strong id="rfSpellCount">—</strong></div><div><span>Current spell</span><strong id="rfCurrentSpell">—</strong></div><div><span>Longest spell</span><strong id="rfLongestSpell">—</strong></div><div><span>Strongest spell</span><strong id="rfStrongestSpell">—</strong></div></div></div>
+                        <div class="rain-spell-insights" aria-label="Rain day insights"><h3>Rain day insights</h3><div class="rain-spell-grid"><div><span>Rainy days</span><strong id="rfRainyDays">—</strong></div><div><span>Spells today</span><strong id="rfSpellCount">—</strong></div><div><span>Current spell</span><strong id="rfCurrentSpell">—</strong></div><div><span>Longest spell</span><strong id="rfLongestSpell">—</strong></div></div></div>
                         <div class="rain-focus-chart-head"><span>Rain rate + accumulation</span><span>Recent readings</span></div><div class="rain-focus-chart"><canvas id="rainFocusChart"></canvas></div>
                     </section>
                 </div>
@@ -4084,7 +4131,6 @@ function renderRainFocus(data, rain) {
     const band = rate >= 120 ? 'extreme' : rate >= 80 ? 'very-heavy' : rate >= 40 ? 'heavy' : rate >= 10 ? 'moderate' : rate > 0 ? 'light' : '';
     const names = {light:'Light rain',moderate:'Moderate rain',heavy:'Heavy rain','very-heavy':'Very heavy rain',extreme:'Extreme rain'};
     const put = (id,v) => { const e=document.getElementById(id); if(e)e.textContent=v===null||v===undefined?'—':Number(v).toFixed(1); };
-    const formatSpell = spell => spell ? Number(spell.totalMm || 0).toFixed(1) + ' mm' : '—';
     const formatMinutes = spell => spell ? Math.max(0, Number(spell.durationMinutes) || 0) + ' min' : '—';
     const state=document.getElementById('rainFocusState'); if(state)state.textContent=names[band]||'Dry conditions';
     document.querySelectorAll('.rain-bands [data-band]').forEach(e=>e.classList.toggle('is-active',e.dataset.band===band));
@@ -4092,9 +4138,8 @@ function renderRainFocus(data, rain) {
     const insight = (id, value) => { const e=document.getElementById(id); if(e)e.textContent=value; };
     insight('rfRainyDays', data && data.rainyDaysThisMonth !== undefined ? String(data.rainyDaysThisMonth) : '—');
     insight('rfSpellCount', data && data.spellsToday !== undefined ? String(data.spellsToday) : '—');
-    insight('rfCurrentSpell', formatSpell(data && data.currentSpell));
+    insight('rfCurrentSpell', formatMinutes(data && data.currentSpell));
     insight('rfLongestSpell', formatMinutes(data && data.longestSpell));
-    insight('rfStrongestSpell', data && data.strongestSpell ? Number(data.strongestSpell.peakRate || 0).toFixed(1) + ' mm/h' : '—');
     const label=document.getElementById('rfSeasonLabel'); if(label)label.textContent=(rain&&rain.seasonLabel)||'Season';
     const series=Array.isArray(data&&data.series)?data.series:[]; const c=document.getElementById('rainFocusChart'); if(!c||typeof Chart==='undefined')return;
     if(!rainFocusChart) rainFocusChart=new Chart(c.getContext('2d'),{type:'line',data:{labels:[],datasets:[{label:'Rain rate',data:[],borderColor:'#50d5ff',backgroundColor:'rgba(80,213,255,.16)',fill:true,tension:.35,pointRadius:0,yAxisID:'rate'},{label:'Accumulated rain',data:[],borderColor:'#a78bfa',borderDash:[5,4],fill:false,tension:.25,pointRadius:0,yAxisID:'rain'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9eb5ce',boxWidth:9,font:{size:9}}}},scales:{x:{grid:{display:false},ticks:{color:'#7890a8',font:{size:8},maxTicksLimit:6}},rate:{beginAtZero:true,position:'left',grid:{color:'rgba(148,163,184,.12)'},ticks:{color:'#7890a8',font:{size:8},maxTicksLimit:4}},rain:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{color:'#a78bfa',font:{size:8},maxTicksLimit:4}}}}});
