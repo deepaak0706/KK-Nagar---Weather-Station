@@ -3715,22 +3715,25 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
    STATION SUMMARY — MIDNIGHT BASIN RADAR (STRICTLY SCOPED)
    ================================================================ */
 body.station-summary-active {
+    --bg: #F6FAF8 !important;
     background: #F6FAF8 !important;
     color: #181D1C !important;
     font-family: 'Instrument Sans', sans-serif !important;
 }
 body.is-night.station-summary-active {
+    --bg: #101413 !important;
     background: #101413 !important;
     color: #DFE3E1 !important;
 }
 body.station-summary-active .container {
     max-width: 1320px !important;
-    padding: 20px !important;
+    padding: 0 !important;
 }
 body.station-summary-active .header {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
+    flex-wrap: wrap !important;
     gap: 14px !important;
     padding-bottom: 16px !important;
     margin-bottom: 20px !important;
@@ -3738,6 +3741,39 @@ body.station-summary-active .header {
 }
 body.is-night.station-summary-active .header {
     border-bottom-color: #3F4941 !important;
+}
+body.station-summary-active .header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+}
+body.station-summary-active .status-bar {
+    display: none !important;
+}
+body.station-summary-active .theme-toggle {
+    background: #F0F4F2 !important;
+    border: 1px solid #BFC9BF !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
+body.is-night.station-summary-active .theme-toggle {
+    background: #181D1C !important;
+    border-color: #3F4941 !important;
+}
+body.station-summary-active .theme-btn {
+    color: #3F4941 !important;
+}
+body.is-night.station-summary-active .theme-btn {
+    color: #BFC9BF !important;
+}
+body.station-summary-active .theme-btn.active {
+    background: #005230 !important;
+    color: #FFFFFF !important;
+}
+body.is-night.station-summary-active .theme-btn.active {
+    background: #86D8A5 !important;
+    color: #00391F !important;
 }
 body.station-summary-active .dashboard-nav-toggle {
     border-radius: 12px !important;
@@ -4197,13 +4233,17 @@ body.is-night.station-summary-active .station-summary-radar-rate.max .station-su
     }
 }
 @media screen and (max-width: 767px) {
-    body.station-summary-active .container {
-        padding: 14px !important;
-    }
     body.station-summary-active .header {
         gap: 10px !important;
         margin-bottom: 14px !important;
         padding-bottom: 12px !important;
+    }
+    body.station-summary-active .theme-toggle {
+        padding: 3px !important;
+    }
+    body.station-summary-active .theme-btn {
+        padding: 4px 8px !important;
+        font-size: 10px !important;
     }
     body.station-summary-active .station-summary-page-title {
         font-size: 17px !important;
@@ -4836,7 +4876,7 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
                 nodesMarkup +
             '</svg>' +
         '</div>' +
-        '<div class="ss-map-foot"><span>Temperature Range</span><span class="ss-map-spread">' + spreadText + '</span></div>';
+        '<div class="ss-map-foot"><span>Chennai 6-station basin telemetry</span><span class="ss-map-spread">' + spreadText + '</span></div>';
 
     panel.querySelectorAll('.ss-svg-node[data-station-id]').forEach(function(node) {
         const stationId = node.dataset.stationId;
@@ -4850,7 +4890,9 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
     });
 }
 
+let lastStationSummaryRecords = null;
 function renderStationSummaryCards(records) {
+    if (records) lastStationSummaryRecords = records;
     const byId = {};
     (records || []).forEach(function(record) { byId[record.id] = record; });
     const grid = document.getElementById('stationSummaryGrid');
@@ -5083,6 +5125,9 @@ document.addEventListener('click', function(e) {
 
             if (charts.cT) updateChartColors();
             if (rainFocusChart) updateRainFocus();
+            if (typeof isStationSummaryRoute === 'function' && isStationSummaryRoute() && typeof renderStationSummaryCards === 'function' && lastStationSummaryRecords) {
+                renderStationSummaryCards(lastStationSummaryRecords);
+            }
         }
 
         document.getElementById('btn-light').onclick = () => { currentMode = 'light'; localStorage.setItem('weatherMode', 'light'); applyTheme(); };
