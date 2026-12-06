@@ -3712,7 +3712,7 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
 }
 
 /* ================================================================
-   STATION SUMMARY — MONSOON TELEMETRY SOFT BENTO (SCOPED)
+   STATION SUMMARY — MIDNIGHT BASIN RADAR (STRICTLY SCOPED)
    ================================================================ */
 body.station-summary-active {
     background: #F6FAF8 !important;
@@ -3724,12 +3724,14 @@ body.is-night.station-summary-active {
     color: #DFE3E1 !important;
 }
 body.station-summary-active .container {
-    max-width: 1280px !important;
+    max-width: 1320px !important;
     padding: 20px !important;
 }
 body.station-summary-active .header {
+    display: flex !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
     padding-bottom: 16px !important;
     margin-bottom: 20px !important;
     border-bottom: 1px solid #BFC9BF !important;
@@ -3742,6 +3744,7 @@ body.station-summary-active .dashboard-nav-toggle {
     background: #FFFFFF !important;
     border: 1px solid #BFC9BF !important;
     color: #181D1C !important;
+    flex-shrink: 0 !important;
 }
 body.is-night.station-summary-active .dashboard-nav-toggle {
     background: #0A0F0E !important;
@@ -3749,8 +3752,12 @@ body.is-night.station-summary-active .dashboard-nav-toggle {
     color: #DFE3E1 !important;
 }
 body.station-summary-active .station-summary-page-title {
-    flex: 1;
-    justify-content: space-between;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    text-align: left !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 24px !important;
     font-weight: 700 !important;
@@ -3760,6 +3767,10 @@ body.station-summary-active .station-summary-page-title {
 body.is-night.station-summary-active .station-summary-page-title {
     color: #DFE3E1 !important;
 }
+body.station-summary-active #stationSummaryTitle {
+    margin-right: auto !important;
+    text-align: left !important;
+}
 body.station-summary-active .station-summary-mode-switch {
     display: inline-flex !important;
     padding: 4px !important;
@@ -3767,6 +3778,7 @@ body.station-summary-active .station-summary-mode-switch {
     background: #F0F4F2 !important;
     border: 1px solid #BFC9BF !important;
     box-shadow: none !important;
+    flex-shrink: 0 !important;
 }
 body.is-night.station-summary-active .station-summary-mode-switch {
     background: #181D1C !important;
@@ -3816,47 +3828,140 @@ body.station-summary-active .station-summary-network-note strong {
 body.is-night.station-summary-active .station-summary-network-note strong {
     color: #38BDF8 !important;
 }
+
+/* Split Basin Radar Layout: 5 cols Spatial Map + 7 cols 2x3 Station Cards */
+body.station-summary-active .ss-basin-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+}
+body.station-summary-active .ss-map-panel {
+    background: #FFFFFF !important;
+    border: 1px solid #BFC9BF !important;
+    border-radius: 20px !important;
+    padding: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    box-shadow: 0 2px 12px -4px rgba(24, 29, 28, 0.06) !important;
+}
+body.is-night.station-summary-active .ss-map-panel {
+    background: #0A0F0E !important;
+    border-color: #3F4941 !important;
+    box-shadow: none !important;
+}
+body.station-summary-active .ss-map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #3F4941;
+}
+body.is-night.station-summary-active .ss-map-head {
+    color: #BFC9BF;
+}
+body.station-summary-active .ss-map-coords {
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #005230;
+}
+body.is-night.station-summary-active .ss-map-coords {
+    color: #86D8A5;
+}
+body.station-summary-active .ss-map-canvas {
+    border-radius: 14px;
+    background: #F0F4F2;
+    border: 1px solid #DBE5DB;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+body.is-night.station-summary-active .ss-map-canvas {
+    background: #141918;
+    border-color: #262B2A;
+}
+body.station-summary-active .ss-map-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #3F4941;
+}
+body.is-night.station-summary-active .ss-map-foot {
+    color: #BFC9BF;
+}
+body.station-summary-active .ss-map-spread {
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #D97707;
+}
+body.is-night.station-summary-active .ss-map-spread {
+    color: #FFB77D;
+}
+body.station-summary-active .ss-svg-node {
+    cursor: pointer;
+    transition: opacity 120ms ease-out;
+}
+body.station-summary-active .ss-svg-node:hover {
+    opacity: 0.85;
+}
+
+/* 2x3 Ultra-Modern Bento Station Cards */
 body.station-summary-active #stationSummaryGrid {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: none !important;
     min-height: 0 !important;
-    gap: 16px !important;
+    gap: 12px !important;
     align-items: stretch !important;
 }
 body.station-summary-active .station-summary-radar-card {
     background: #FFFFFF !important;
     border: 1px solid #BFC9BF !important;
     border-radius: 20px !important;
-    padding: 20px !important;
+    padding: 16px 18px !important;
     box-shadow: 0 2px 10px -4px rgba(24, 29, 28, 0.06) !important;
     min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    gap: 16px !important;
-    transition: background 120ms ease-out, border-color 120ms ease-out !important;
+    gap: 14px !important;
+    transition: background 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out !important;
 }
 body.station-summary-active .station-summary-radar-card:hover {
     background: #F0F4F2 !important;
+    transform: translateY(-1px);
 }
 body.is-night.station-summary-active .station-summary-radar-card {
-    background: #0A0F0E !important;
-    border-color: #3F4941 !important;
-    box-shadow: none !important;
+    background: linear-gradient(180deg, #121817 0%, #0A0F0E 100%) !important;
+    border-color: #2B332E !important;
+    box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.65) !important;
 }
 body.is-night.station-summary-active .station-summary-radar-card:hover {
     background: #181D1C !important;
+    border-color: #3F4941 !important;
 }
 body.station-summary-active .station-summary-radar-card.is-rain-leader,
 body.station-summary-active .station-summary-radar-card.is-raining {
     border-color: #0369A1 !important;
-    background: #FFFFFF !important;
+    box-shadow: 0 0 0 1px rgba(3, 105, 161, 0.15) !important;
 }
 body.is-night.station-summary-active .station-summary-radar-card.is-rain-leader,
 body.is-night.station-summary-active .station-summary-radar-card.is-raining {
     border-color: #38BDF8 !important;
-    background: #0A0F0E !important;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18), 0 8px 24px -12px rgba(56, 189, 248, 0.25) !important;
 }
 body.station-summary-active .station-summary-radar-card:last-child:nth-child(odd) {
     grid-column: auto !important;
@@ -3871,7 +3976,7 @@ body.station-summary-active .station-summary-radar-name {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 15px !important;
     font-weight: 600 !important;
-    letter-spacing: 0 !important;
+    letter-spacing: -0.1px !important;
     color: #181D1C !important;
 }
 body.is-night.station-summary-active .station-summary-radar-name {
@@ -3919,39 +4024,39 @@ body.station-summary-active .station-summary-radar-live::before {
 body.station-summary-active .station-summary-radar-main {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 12px !important;
+    gap: 10px !important;
     min-height: 0 !important;
     margin: 0 !important;
-    align-items: stretch !important;
+    align-items: end !important;
 }
 body.station-summary-active .station-summary-temp-rain-divider {
     display: none !important;
 }
 body.station-summary-active .station-summary-temp-label {
     font-family: 'Instrument Sans', sans-serif !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
     font-weight: 600 !important;
     letter-spacing: 0.6px !important;
     color: #3F4941 !important;
 }
 body.is-night.station-summary-active .station-summary-temp-label {
-    color: #BFC9BF !important;
+    color: #89938A !important;
 }
 body.station-summary-active .station-summary-temp-value {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 34px !important;
+    font-size: 28px !important;
     font-weight: 700 !important;
-    letter-spacing: -0.75px !important;
-    line-height: 1.1 !important;
+    letter-spacing: -0.6px !important;
+    line-height: 1.05 !important;
     font-variant-numeric: tabular-nums !important;
     color: #181D1C !important;
-    margin-top: 4px !important;
+    margin-top: 3px !important;
 }
 body.is-night.station-summary-active .station-summary-temp-value {
     color: #DFE3E1 !important;
 }
 body.station-summary-active .station-summary-temp-value small {
-    font-size: 20px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
     color: #3F4941 !important;
 }
@@ -3964,16 +4069,13 @@ body.station-summary-active .station-summary-rain-core {
     justify-self: stretch !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-end !important;
     align-items: flex-start !important;
-    gap: 6px !important;
-    padding: 12px !important;
-    border-radius: 12px !important;
-    background: #F0F4F2 !important;
+    gap: 3px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
     box-shadow: none !important;
-}
-body.is-night.station-summary-active .station-summary-rain-core {
-    background: #181D1C !important;
 }
 body.station-summary-active .station-summary-rain-core::before,
 body.station-summary-active .station-summary-rain-core::after {
@@ -3982,7 +4084,7 @@ body.station-summary-active .station-summary-rain-core::after {
 body.station-summary-active .station-summary-rain-label {
     position: static !important;
     font-family: 'Instrument Sans', sans-serif !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
     font-weight: 600 !important;
     letter-spacing: 0.6px !important;
     color: #0369A1 !important;
@@ -4016,10 +4118,11 @@ body.is-night.station-summary-active .station-summary-rain-value small {
 }
 body.station-summary-active .ss-rain-bar-track {
     width: 100%;
-    height: 6px;
+    height: 4px;
     border-radius: 9999px;
     background: #DFE3E1;
     overflow: hidden;
+    margin-top: 2px;
 }
 body.is-night.station-summary-active .ss-rain-bar-track {
     background: #262B2A;
@@ -4050,24 +4153,25 @@ body.station-summary-active .station-summary-radar-rate.max {
     grid-column: auto !important;
     background: #F0F4F2 !important;
     border-radius: 12px !important;
-    padding: 10px 12px !important;
+    padding: 9px 11px !important;
     border-left: none !important;
 }
 body.is-night.station-summary-active .station-summary-radar-rate,
 body.is-night.station-summary-active .station-summary-radar-rate.max {
-    background: #181D1C !important;
+    background: #161B1A !important;
+    border: 1px solid #232A27 !important;
 }
 body.station-summary-active .station-summary-radar-rate-label,
 body.station-summary-active .station-summary-radar-rate.max .station-summary-radar-rate-label {
     font-family: 'Instrument Sans', sans-serif !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
     font-weight: 600 !important;
     letter-spacing: 0.6px !important;
     color: #3F4941 !important;
 }
 body.is-night.station-summary-active .station-summary-radar-rate-label,
 body.is-night.station-summary-active .station-summary-radar-rate.max .station-summary-radar-rate-label {
-    color: #BFC9BF !important;
+    color: #89938A !important;
 }
 body.station-summary-active .station-summary-radar-rate-value,
 body.station-summary-active .station-summary-radar-rate.max .station-summary-radar-rate-value {
@@ -4090,9 +4194,12 @@ body.station-summary-active .station-summary-radar-rate.max .station-summary-rad
 }
 body.is-night.station-summary-active .station-summary-radar-rate-value small,
 body.is-night.station-summary-active .station-summary-radar-rate.max .station-summary-radar-rate-value small {
-    color: #BFC9BF !important;
+    color: #89938A !important;
 }
 @media screen and (max-width: 1023px) {
+    body.station-summary-active .ss-basin-layout {
+        grid-template-columns: 1fr !important;
+    }
     body.station-summary-active #stationSummaryGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
@@ -4101,23 +4208,31 @@ body.is-night.station-summary-active .station-summary-radar-rate.max .station-su
     body.station-summary-active .container {
         padding: 14px !important;
     }
+    body.station-summary-active .header {
+        gap: 10px !important;
+        margin-bottom: 14px !important;
+        padding-bottom: 12px !important;
+    }
     body.station-summary-active .station-summary-page-title {
-        font-size: 18px !important;
+        font-size: 17px !important;
     }
     body.station-summary-active .station-summary-mode-button {
         min-height: 26px !important;
         padding: 0 10px !important;
         font-size: 11px !important;
     }
+    body.station-summary-active .ss-map-panel {
+        padding: 14px !important;
+    }
     body.station-summary-active #stationSummaryGrid {
         grid-template-columns: 1fr !important;
-        gap: 12px !important;
+        gap: 10px !important;
     }
     body.station-summary-active .station-summary-radar-card {
         padding: 16px !important;
     }
     body.station-summary-active .station-summary-temp-value {
-        font-size: 28px !important;
+        font-size: 26px !important;
     }
 }
 </style>
@@ -4492,7 +4607,10 @@ body.is-night.station-summary-active .station-summary-radar-rate.max .station-su
         <div id="page-station-summary" style="display: none;">
             <div class="station-summary-shell">
                 <div id="stationSummaryNetworkNote" class="station-summary-network-note" aria-live="polite"></div>
-                <div class="station-summary-grid" id="stationSummaryGrid" aria-live="polite"></div>
+                <div class="ss-basin-layout">
+                    <aside id="stationSummaryMapPanel" class="ss-map-panel" aria-label="Chennai spatial radar schematic"></aside>
+                    <div class="station-summary-grid" id="stationSummaryGrid" aria-live="polite"></div>
+                </div>
             </div>
         </div>
 
@@ -4642,6 +4760,101 @@ function openStationFromSummary(stationId) {
     renderCurrentRoute();
 }
 
+function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
+    const panel = document.getElementById('stationSummaryMapPanel');
+    if (!panel) return;
+    const isNight = document.body.classList.contains('is-night');
+    const ringStroke = isNight ? '#262B2A' : '#CBD5CE';
+    const coastStroke = isNight ? '#3F4941' : '#94A39B';
+    const textMain = isNight ? '#DFE3E1' : '#181D1C';
+    const textMuted = isNight ? '#BFC9BF' : '#3F4941';
+    const bayLabel = isNight ? '#89938A' : '#5E6B64';
+    const accentLive = isNight ? '#86D8A5' : '#005230';
+    const accentRain = isNight ? '#38BDF8' : '#0369A1';
+
+    const coords = {
+        ayyapakkam: { x: 115, y: 95, label: 'Ayyapakkam', labelY: 70, subY: 126 },
+        annanagar: { x: 245, y: 115, label: 'Monsoon ANW', labelY: 94, subY: 141 },
+        kknagar: { x: 195, y: 215, label: 'KK Nagar', labelY: 164, subY: 272 },
+        neelangarai: { x: 305, y: 310, label: 'Neelangarai', labelY: 272, subY: 352 },
+        chromepet: { x: 135, y: 315, label: 'Chromepet', labelY: 295, subY: 341 },
+        sanatorium: { x: 195, y: 385, label: 'Sanatorium', labelY: 366, subY: 413 }
+    };
+
+    const byId = {};
+    const temps = [];
+    let maxRain = 0.1;
+    recordsByStation.forEach(function(rec) {
+        byId[rec.id] = rec;
+        if (rec.available !== false) {
+            const t = Number(rec.temperature);
+            if (Number.isFinite(t)) temps.push(t);
+            const r = rainfallFn(rec);
+            if (r > maxRain) maxRain = r;
+        }
+    });
+
+    const spreadText = temps.length
+        ? Math.min.apply(null, temps).toFixed(1) + '° – ' + Math.max.apply(null, temps).toFixed(1) + '°C'
+        : '--';
+    const windowText = stationSummaryRainMode === 'imd' ? '8:30–8:30' : '24H';
+
+    const nodesMarkup = Object.keys(coords).map(function(id) {
+        const pos = coords[id];
+        const rec = byId[id] || { available: false };
+        const rainVal = rec.available !== false ? rainfallFn(rec) : 0;
+        const rateVal = rec.available !== false ? Math.max(0, Number(rec.rainRate) || 0) : 0;
+        const tempVal = rec.available !== false && Number.isFinite(Number(rec.temperature))
+            ? Number(rec.temperature).toFixed(1) + '°C'
+            : '--';
+        const isRaining = rateVal > 0;
+        const isLeader = id === rainLeaderId && rainVal > 0;
+        const color = (isRaining || isLeader) ? accentRain : accentLive;
+        const ringR = rainVal > 0 ? Math.round(14 + (rainVal / maxRain) * 30) : 10;
+        const ringOpacity = (isRaining || isLeader) ? '0.22' : '0.12';
+        const titleText = pos.label + (isLeader ? ' (#1)' : '');
+        const subText = rec.available === false
+            ? 'Offline'
+            : (isRaining ? rainVal.toFixed(1) + ' mm · ' + rateVal.toFixed(1) + ' mm/h' : rainVal.toFixed(1) + ' mm · ' + tempVal);
+        const innerHalo = isLeader
+            ? '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + Math.max(12, Math.round(ringR * 0.55)) + '" fill="' + color + '" fill-opacity="0.22"/>'
+            : '';
+
+        return '<g class="ss-svg-node" data-station-id="' + id + '" role="button" tabindex="0" aria-label="Open ' + pos.label + ' dashboard">' +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + ringR + '" fill="' + color + '" fill-opacity="' + ringOpacity + '" stroke="' + color + '" stroke-width="' + (isLeader ? '1.8' : '1.2') + '"/>' +
+            innerHalo +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + (isLeader ? '6' : '5') + '" fill="' + color + '"/>' +
+            '<text x="' + pos.x + '" y="' + pos.labelY + '" text-anchor="middle" fill="' + ((isRaining || isLeader) ? color : textMain) + '" font-family="Plus Jakarta Sans, sans-serif" font-size="' + (isLeader ? '13' : '12') + '" font-weight="' + (isLeader ? '700' : '600') + '">' + titleText + '</text>' +
+            '<text x="' + pos.x + '" y="' + pos.subY + '" text-anchor="middle" fill="' + ((isRaining || isLeader) ? color : textMuted) + '" font-family="Red Hat Mono, monospace" font-size="11" font-weight="' + (isLeader ? '600' : '500') + '">' + subText + '</text>' +
+            '</g>';
+    }).join('');
+
+    panel.innerHTML =
+        '<div class="ss-map-head"><span>Spatial Basin Footprint</span><span class="ss-map-coords">13.04°N · 80.20°E</span></div>' +
+        '<div class="ss-map-canvas">' +
+            '<svg viewBox="0 0 460 440" style="width:100%;height:auto;display:block;" aria-label="Chennai 6-station spatial rainfall schematic">' +
+                '<circle cx="220" cy="220" r="185" fill="none" stroke="' + ringStroke + '" stroke-width="1" stroke-dasharray="4 4"/>' +
+                '<circle cx="220" cy="220" r="120" fill="none" stroke="' + ringStroke + '" stroke-width="1" stroke-dasharray="4 4"/>' +
+                '<circle cx="220" cy="220" r="55" fill="none" stroke="' + ringStroke + '" stroke-width="1"/>' +
+                '<path d="M350,20 C342,110 335,200 332,290 C328,350 322,400 315,430" fill="none" stroke="' + coastStroke + '" stroke-width="2"/>' +
+                '<text x="362" y="210" fill="' + bayLabel + '" font-family="Red Hat Mono, monospace" font-size="10" letter-spacing="1">BAY OF BENGAL</text>' +
+                nodesMarkup +
+            '</svg>' +
+        '</div>' +
+        '<div class="ss-map-foot"><span>Ring radius scales with ' + windowText + ' accumulation</span><span class="ss-map-spread">' + spreadText + '</span></div>';
+
+    panel.querySelectorAll('.ss-svg-node[data-station-id]').forEach(function(node) {
+        const stationId = node.dataset.stationId;
+        node.addEventListener('click', function() { openStationFromSummary(stationId); });
+        node.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openStationFromSummary(stationId);
+            }
+        });
+    });
+}
+
 function renderStationSummaryCards(records) {
     const byId = {};
     (records || []).forEach(function(record) { byId[record.id] = record; });
@@ -4661,18 +4874,18 @@ function renderStationSummaryCards(records) {
     const rainingStations = available.filter(function(record) { return (Number(record.rainRate) || 0) > 0; });
     const networkNote = document.getElementById('stationSummaryNetworkNote');
     if (networkNote) {
-        const period = stationSummaryRainMode === 'imd' ? '8:30–8:30 window' : '24-hour window';
         if (rainingStations.length) {
             const strongest = rainingStations.slice().sort(function(a, b) { return (Number(b.rainRate) || 0) - (Number(a.rainRate) || 0); })[0];
             networkNote.style.display = 'flex';
             networkNote.innerHTML = '<strong>Rain at ' + rainingStations.length + ' station' + (rainingStations.length === 1 ? '' : 's') + '</strong><span>Strongest: ' + strongest.name + ' · ' + Number(strongest.rainRate).toFixed(1) + ' mm/h</span>';
         } else {
-            // The cards and selected window already explain the dry view. Keep
-            // this contextual message reserved for a genuine active rain event.
             networkNote.style.display = 'none';
             networkNote.textContent = '';
         }
     }
+
+    const rainLeaderId = available.length && rainfall(available[0]) > 0 ? available[0].id : null;
+    renderStationSummaryMap(recordsByStation, rainLeaderId, rainfall);
 
     const maxNetworkRain = available.length ? Math.max(0.1, rainfall(available[0])) : 1;
     const rainWindowLabel = stationSummaryRainMode === 'imd' ? 'RAIN (8:30)' : 'RAIN (24H)';
