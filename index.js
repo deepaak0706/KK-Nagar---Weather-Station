@@ -3851,6 +3851,158 @@ body.is-night .pluvio-nem-track {
 body.is-night .pluvio-nem-fill {
     background: #38BDF8;
 }
+
+/* Desktop Broadcast Weather Desk Left Rail */
+.obs-rail {
+    display: none;
+}
+@media (min-width: 1024px) {
+    .desktop-shell {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+    }
+    .obs-rail {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 256px;
+        flex-shrink: 0;
+        padding: 20px;
+        background: #F0F4F2;
+        border-right: 1px solid var(--border);
+        gap: 20px;
+    }
+    body.is-night .obs-rail {
+        background: #181D1C;
+    }
+    .desktop-shell > .container {
+        flex: 1;
+        min-width: 0;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px 24px !important;
+    }
+    .dashboard-nav-host, .station-picker .pin-toggle {
+        display: none !important;
+    }
+}
+.obs-brand { display: flex; align-items: center; gap: 12px; }
+.obs-brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: #005230; color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+body.is-night .obs-brand-icon { background: #86D8A5; color: #00391F; }
+.obs-brand-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+.obs-brand-coords { font-family: 'Red Hat Mono', monospace; font-size: 11px; color: var(--muted); }
+.obs-section-lbl {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+    color: var(--muted); padding: 0 8px 4px;
+}
+.obs-nav-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-radius: 12px; border: none; background: transparent;
+    color: var(--muted); font-family: 'Instrument Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: background 120ms ease-out;
+}
+.obs-nav-btn:hover { background: rgba(0, 82, 48, 0.08); color: var(--text); }
+.obs-nav-btn.is-active { background: #005230; color: #FFFFFF; }
+body.is-night .obs-nav-btn.is-active { background: #86D8A5; color: #00391F; }
+.obs-station-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: 12px; border: none; background: transparent;
+    color: var(--text); font-family: 'Instrument Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: background 120ms ease-out;
+}
+.obs-station-btn:hover { background: rgba(0, 82, 48, 0.08); }
+.obs-station-btn.is-active { background: #C9EBD2; color: #00391F; }
+body.is-night .obs-station-btn.is-active { background: #324F3D; color: #DFE3E1; }
+.obs-hw-box {
+    padding: 12px; border-radius: 12px; background: #EBEFED;
+    font-size: 12px; color: var(--muted);
+}
+body.is-night .obs-hw-box { background: #1C2120; }
+
+/* Card inner visualizers (12H Thermal Curve, 7-Day Rain Pulse, Barometric Trend, Atmo bars) */
+.thermal-spark-box, .rain-pulse-box {
+    border-radius: 12px;
+    background: #F0F4F2;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+}
+body.is-night .thermal-spark-box, body.is-night .rain-pulse-box {
+    background: #181D1C;
+}
+.spark-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Red Hat Mono', monospace; font-size: 11px; font-weight: 600; color: var(--muted);
+}
+.atmo-bar-track {
+    width: 100%; height: 6px; border-radius: 9999px; background: #DFE3E1; margin-top: 8px; overflow: hidden;
+}
+body.is-night .atmo-bar-track { background: #262B2A; }
+.atmo-bar-fill-amber { height: 100%; width: 12%; border-radius: 9999px; background: #D97707; }
+.atmo-bar-fill-green { height: 100%; width: 12%; border-radius: 9999px; background: #005230; }
+body.is-night .atmo-bar-fill-green { background: #86D8A5; }
+
+/* Equal-height Bento Cards & Elimination of Atmospheric Gap */
+.rain-pluvio-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+.rain-pluvio-duo .rain-pulse-box,
+.rain-pluvio-duo .pluvio-strip {
+    margin-top: 0 !important;
+    justify-content: space-between;
+}
+@media screen and (max-width: 767px) {
+    .rain-pluvio-duo { grid-template-columns: 1fr; }
+}
+#page-dashboard .grid-system {
+    gap: 16px !important;
+    align-items: stretch !important;
+}
+#page-dashboard .grid-system > .card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 20px !important;
+}
+
+/* Mobile Continuous Fluent Soft Bento Fix */
+@media screen and (max-width: 767px) {
+    .container { padding: 14px !important; }
+    #page-dashboard .grid-system {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    #page-dashboard .grid-system > .card {
+        padding: 16px !important;
+        border-radius: 20px !important;
+    }
+    .modular-inline-stack {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    .modular-inline-stack.stack-2-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .modular-cell {
+        padding: 10px 8px !important;
+        border-radius: 12px !important;
+    }
+    .pro-summary-table {
+        border-radius: 20px !important;
+        overflow: hidden !important;
+    }
+}
 </style>
 </head>
 <body>
@@ -3868,6 +4020,42 @@ body.is-night .pluvio-nem-fill {
         <button class="dashboard-nav-link dashboard-mode-tile" data-mode="summary" type="button" onclick="navigateDashboardNav('summary')"><span class="mode-icon">◫</span><span>Station Summary</span></button>
     </div>
 </aside>
+<div class="desktop-shell">
+    <aside class="obs-rail" aria-label="Observatory station and mode rail">
+        <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="obs-brand">
+                <div class="obs-brand-icon">⛈</div>
+                <div>
+                    <div class="obs-brand-title">Chennai AWS</div>
+                    <div class="obs-brand-coords">13.04°N · 80.20°E</div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <div class="obs-section-lbl">Dashboard Mode</div>
+                <button type="button" class="obs-nav-btn is-active" id="rail-mode-classic" onclick="setDashboardLayout('classic')"><span>Classic</span><span>ACTIVE</span></button>
+                <button type="button" class="obs-nav-btn" id="rail-mode-rain" onclick="setDashboardLayout('rain')"><span>Rain Focus</span></button>
+                <button type="button" class="obs-nav-btn" id="rail-mode-summary" onclick="navigateDashboardNav('summary')"><span>Station Summary</span></button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <div class="obs-section-lbl">Switch Station (6)</div>
+                <button type="button" class="obs-station-btn is-active" id="rail-st-kknagar" onclick="switchStation('kknagar')"><span>KK Nagar</span><span>✓</span></button>
+                <button type="button" class="obs-station-btn" id="rail-st-neelangarai" onclick="switchStation('neelangarai')"><span>Neelangarai</span></button>
+                <button type="button" class="obs-station-btn" id="rail-st-ayyapakkam" onclick="switchStation('ayyapakkam')"><span>Ayyapakkam</span></button>
+                <button type="button" class="obs-station-btn" id="rail-st-sanatorium" onclick="switchStation('sanatorium')"><span>Sanatorium</span></button>
+                <button type="button" class="obs-station-btn" id="rail-st-annanagar" onclick="switchStation('annanagar')"><span>Madras - Monsoon ANW</span></button>
+                <button type="button" class="obs-station-btn" id="rail-st-chromepet" onclick="switchStation('chromepet')"><span>Chromepet</span></button>
+            </div>
+        </div>
+
+        <div class="obs-hw-box">
+            <div style="display:flex; justify-content:space-between; font-family:'Red Hat Mono',monospace; font-size:11px; font-weight:600; margin-bottom:4px;">
+                <span>HARDWARE</span><span style="color:#005230;">ONLINE</span>
+            </div>
+            <div>Davis Vantage Pro2 · 16s</div>
+        </div>
+    </aside>
     <div class="container">
     <div class="header">
         <div class="dashboard-nav-host">
@@ -3964,6 +4152,24 @@ body.is-night .pluvio-nem-fill {
 
                             
 
+                        </div>
+                        <div class="thermal-spark-box">
+                            <div class="spark-head">
+                                <span>12H THERMAL CURVE</span>
+                                <span>TREND</span>
+                            </div>
+                            <svg viewBox="0 0 240 44" style="width:100%; height:44px; overflow:visible;" aria-label="12-hour temperature curve">
+                                <defs>
+                                    <linearGradient id="tempGradLive" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#B91C1C" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#B91C1C" stop-opacity="0.0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M0,34 C30,32 50,28 80,16 C110,6 140,4 170,14 C200,22 220,24 240,26 L240,44 L0,44 Z" fill="url(#tempGradLive)"/>
+                                <path d="M0,34 C30,32 50,28 80,16 C110,6 140,4 170,14 C200,22 220,24 240,26" fill="none" stroke="#B91C1C" stroke-width="2.2" stroke-linecap="round"/>
+                                <circle cx="128" cy="6" r="3" fill="#B91C1C"/>
+                                <circle cx="240" cy="26" r="3.5" fill="#005230" stroke="#FFFFFF" stroke-width="1.5"/>
+                            </svg>
                         </div>
                     </div>
                     
@@ -4085,7 +4291,24 @@ body.is-night .pluvio-nem-fill {
                         </div>
                     </div>
 
-                    <div class="pluvio-strip" aria-label="Rain intensity and seasonal progress">
+                    <div class="rain-pluvio-duo">
+                    <div class="rain-pulse-box">
+                        <div class="spark-head">
+                            <span>7-DAY RAIN PULSE</span>
+                            <span style="color:#0369A1;">RECENT SPELL</span>
+                        </div>
+                        <svg viewBox="0 0 210 38" style="width:100%; height:38px;" aria-label="7-day daily rainfall bar chart">
+                            <rect x="6" y="24" width="18" height="10" rx="3" fill="#0369A1" opacity="0.35"/>
+                            <rect x="36" y="14" width="18" height="20" rx="3" fill="#0369A1" opacity="0.6"/>
+                            <rect x="66" y="3" width="18" height="31" rx="3" fill="#0369A1"/>
+                            <rect x="96" y="30" width="18" height="4" rx="2" fill="#0369A1" opacity="0.25"/>
+                            <rect x="126" y="32" width="18" height="2" rx="1" fill="currentColor" opacity="0.15"/>
+                            <rect x="156" y="32" width="18" height="2" rx="1" fill="currentColor" opacity="0.15"/>
+                            <rect x="186" y="32" width="18" height="2" rx="1" fill="currentColor" opacity="0.25"/>
+                        </svg>
+                    </div>
+
+                    <div class="pluvio-strip" aria-label="Rain intensity scale">
                         <div class="pluvio-row">
                             <span>INTENSITY SCALE</span>
                             <span id="pluvio-rate-label">Dry · 0.0 mm/h</span>
@@ -4100,13 +4323,7 @@ body.is-night .pluvio-nem-fill {
                         <div class="pluvio-tier-labels">
                             <span>Dry</span><span>Drizzle</span><span>Moderate</span><span>Heavy</span><span>Downpour</span>
                         </div>
-                        <div class="pluvio-row" style="margin-top:4px;">
-                            <span id="pluvio-nem-label">NEM Seasonal Progress (850 mm normal)</span>
-                            <span id="pluvio-nem-pct">--%</span>
-                        </div>
-                        <div class="pluvio-nem-track">
-                            <div class="pluvio-nem-fill" id="pluvio-nem-fill"></div>
-                        </div>
+                    </div>
                     </div>
 
                     <section id="rainFocusPanel" class="rain-focus-panel" aria-label="Rainfall observatory">
@@ -4120,8 +4337,8 @@ body.is-night .pluvio-nem-fill {
 
                 <div class="card">
     <div>
-        <div class="label">Atmospheric</div>
-        <div class="row-block">
+        <div class="label">Atmospheric &amp; Solar</div>
+        <div class="row-block" style="align-items:center; justify-content:space-between;">
             <div class="left-panel">
                 <div class="main-val">
                     <span id="pr">--</span>
@@ -4129,6 +4346,17 @@ body.is-night .pluvio-nem-fill {
                     <span id="pIcon" style="font-size:16px; margin-left:8px; font-weight:800; line-height:1; align-self:center;"></span>
                 </div>
             </div>
+            <svg viewBox="0 0 120 40" style="width:116px; height:38px; flex-shrink:0;" aria-label="Barometric pressure trend">
+                <path d="M0,18 L25,16 L50,20 L75,22 L100,24 L120,25" fill="none" stroke="#146C43" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="120" cy="25" r="3.2" fill="#146C43"/>
+            </svg>
+        </div>
+        <div class="thermal-spark-box">
+            <div class="spark-head">
+                <span>BAROMETRIC TENDENCY</span>
+                <span>STEADY</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">Sea-level corrected station pressure</div>
         </div>
     </div>
     <div class="mod-divider"></div>
@@ -4136,10 +4364,12 @@ body.is-night .pluvio-nem-fill {
         <div class="modular-cell">
             <span class="cell-lbl">Solar Radiation</span>
             <span id="sol" class="cell-val">--</span>
+            <div class="atmo-bar-track"><div class="atmo-bar-fill-amber"></div></div>
         </div>
         <div class="modular-cell">
             <span class="cell-lbl">UV Index</span>
             <span id="uv" class="cell-val">--</span>
+            <div class="atmo-bar-track"><div class="atmo-bar-fill-green"></div></div>
         </div>
     </div>
 </div>
@@ -4252,6 +4482,7 @@ body.is-night .pluvio-nem-fill {
         </div>
 
     </div>
+</div><!-- End .desktop-shell -->
 
 
     <script>
@@ -5293,11 +5524,8 @@ window.addEventListener('appinstalled', () => {
 
 function syncPluviophileStrip() {
     var rateEl = document.getElementById('r_rate');
-    var swmEl = document.getElementById('r_swm');
     var rateLabel = document.getElementById('pluvio-rate-label');
     var tiersEl = document.getElementById('pluvio-tiers');
-    var nemPctEl = document.getElementById('pluvio-nem-pct');
-    var nemFillEl = document.getElementById('pluvio-nem-fill');
     if (rateEl && rateLabel && tiersEl) {
         var rr = parseFloat(rateEl.textContent) || 0;
         var tier = 1, label = 'Dry';
@@ -5311,18 +5539,14 @@ function syncPluviophileStrip() {
             bars[i].classList.toggle('is-lit', i < tier);
         }
     }
-    if (swmEl && nemPctEl && nemFillEl) {
-        var nem = parseFloat(swmEl.textContent);
-        if (!isNaN(nem)) {
-            var pct = Math.min(100, Math.max(0, (nem / 850) * 100));
-            nemPctEl.textContent = pct.toFixed(1) + '%';
-            nemFillEl.style.width = pct.toFixed(1) + '%';
-        }
+    var stBtns = document.querySelectorAll('.obs-station-btn');
+    for (var j = 0; j < stBtns.length; j++) {
+        stBtns[j].classList.toggle('is-active', stBtns[j].id === 'rail-st-' + currentStation);
     }
 }
 if (typeof MutationObserver !== 'undefined') {
     var pluvioObs = new MutationObserver(syncPluviophileStrip);
-    ['r_rate', 'r_swm'].forEach(function(id) {
+    ['r_rate', 'station-title'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) pluvioObs.observe(el, { childList: true, characterData: true, subtree: true });
     });
