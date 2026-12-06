@@ -4896,7 +4896,7 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
                 nodesMarkup +
             '</svg>' +
         '</div>' +
-        '<div class="ss-map-foot"><span>Chennai 6-station basin telemetry</span><span class="ss-map-spread">' + spreadText + '</span></div>';
+        '<div class="ss-map-foot"><span>Temperature Range</span><span class="ss-map-spread">' + spreadText + '</span></div>';
 
     panel.querySelectorAll('.ss-svg-node[data-station-id]').forEach(function(node) {
         const stationId = node.dataset.stationId;
