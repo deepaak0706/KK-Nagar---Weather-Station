@@ -4756,40 +4756,38 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
     const panel = document.getElementById('stationSummaryMapPanel');
     if (!panel) return;
     const isNight = document.body.classList.contains('is-night');
-    const ringStroke = isNight ? '#262B2A' : '#CBD5CE';
-    const coastStroke = isNight ? '#3F4941' : '#94A39B';
+    const gridStroke = isNight ? '#1E2422' : '#E2E9E4';
+    const coastStroke = isNight ? '#4A5952' : '#7D9288';
+    const seaFill = isNight ? '#38BDF8' : '#0369A1';
+    const seaOpacity = isNight ? '0.07' : '0.06';
     const textMain = isNight ? '#DFE3E1' : '#181D1C';
     const textMuted = isNight ? '#BFC9BF' : '#3F4941';
-    const bayLabel = isNight ? '#89938A' : '#5E6B64';
+    const bayLabel = isNight ? '#7E96A4' : '#4E6B7A';
     const accentLive = isNight ? '#86D8A5' : '#005230';
     const accentRain = isNight ? '#38BDF8' : '#0369A1';
 
     const coords = {
-        ayyapakkam: { x: 115, y: 95, label: 'Ayyapakkam', labelY: 70, subY: 126 },
-        annanagar: { x: 245, y: 115, label: 'Monsoon ANW', labelY: 94, subY: 141 },
-        kknagar: { x: 195, y: 215, label: 'KK Nagar', labelY: 164, subY: 272 },
-        neelangarai: { x: 305, y: 310, label: 'Neelangarai', labelY: 272, subY: 352 },
-        chromepet: { x: 135, y: 315, label: 'Chromepet', labelY: 295, subY: 341 },
-        sanatorium: { x: 195, y: 385, label: 'Sanatorium', labelY: 366, subY: 413 }
+        ayyapakkam: { x: 108, y: 92, label: 'Ayyapakkam', labelY: 74, subY: 114 },
+        annanagar: { x: 238, y: 112, label: 'Monsoon ANW', labelY: 94, subY: 134 },
+        kknagar: { x: 192, y: 212, label: 'KK Nagar', labelY: 192, subY: 235 },
+        neelangarai: { x: 298, y: 312, label: 'Neelangarai', labelY: 293, subY: 334 },
+        chromepet: { x: 126, y: 315, label: 'Chromepet', labelY: 297, subY: 337 },
+        sanatorium: { x: 188, y: 386, label: 'Sanatorium', labelY: 368, subY: 408 }
     };
 
     const byId = {};
     const temps = [];
-    let maxRain = 0.1;
     recordsByStation.forEach(function(rec) {
         byId[rec.id] = rec;
         if (rec.available !== false) {
             const t = Number(rec.temperature);
             if (Number.isFinite(t)) temps.push(t);
-            const r = rainfallFn(rec);
-            if (r > maxRain) maxRain = r;
         }
     });
 
     const spreadText = temps.length
         ? Math.min.apply(null, temps).toFixed(1) + '° – ' + Math.max.apply(null, temps).toFixed(1) + '°C'
         : '--';
-    const windowText = stationSummaryRainMode === 'imd' ? '8:30–8:30' : '24H';
 
     const nodesMarkup = Object.keys(coords).map(function(id) {
         const pos = coords[id];
@@ -4802,38 +4800,43 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
         const isRaining = rateVal > 0;
         const isLeader = id === rainLeaderId && rainVal > 0;
         const color = (isRaining || isLeader) ? accentRain : accentLive;
-        const ringR = rainVal > 0 ? Math.round(14 + (rainVal / maxRain) * 30) : 10;
-        const ringOpacity = (isRaining || isLeader) ? '0.22' : '0.12';
+        const outerR = isLeader ? 10.5 : 8.5;
+        const coreR = isLeader ? 5 : 4;
         const titleText = pos.label + (isLeader ? ' (#1)' : '');
         const subText = rec.available === false
             ? 'Offline'
-            : (isRaining ? rainVal.toFixed(1) + ' mm · ' + rateVal.toFixed(1) + ' mm/h' : rainVal.toFixed(1) + ' mm · ' + tempVal);
-        const innerHalo = isLeader
-            ? '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + Math.max(12, Math.round(ringR * 0.55)) + '" fill="' + color + '" fill-opacity="0.22"/>'
-            : '';
+            : (tempVal + ', ' + rainVal.toFixed(1) + ' mm');
 
         return '<g class="ss-svg-node" data-station-id="' + id + '" role="button" tabindex="0" aria-label="Open ' + pos.label + ' dashboard">' +
-            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + ringR + '" fill="' + color + '" fill-opacity="' + ringOpacity + '" stroke="' + color + '" stroke-width="' + (isLeader ? '1.8' : '1.2') + '"/>' +
-            innerHalo +
-            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + (isLeader ? '6' : '5') + '" fill="' + color + '"/>' +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + outerR + '" fill="' + color + '" fill-opacity="0.14" stroke="' + color + '" stroke-width="' + (isLeader ? '1.5' : '1.1') + '"/>' +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + coreR + '" fill="' + color + '"/>' +
             '<text x="' + pos.x + '" y="' + pos.labelY + '" text-anchor="middle" fill="' + ((isRaining || isLeader) ? color : textMain) + '" font-family="Plus Jakarta Sans, sans-serif" font-size="' + (isLeader ? '13' : '12') + '" font-weight="' + (isLeader ? '700' : '600') + '">' + titleText + '</text>' +
             '<text x="' + pos.x + '" y="' + pos.subY + '" text-anchor="middle" fill="' + ((isRaining || isLeader) ? color : textMuted) + '" font-family="Red Hat Mono, monospace" font-size="11" font-weight="' + (isLeader ? '600' : '500') + '">' + subText + '</text>' +
             '</g>';
     }).join('');
 
+    const coastPath = 'M372,0 C366,55 352,102 338,148 C326,188 324,218 336,254 C344,278 336,318 326,368 C320,398 315,422 310,440';
+    const seaAreaPath = coastPath + ' L460,440 L460,0 Z';
+    const shelfPath = 'M394,0 C388,58 374,106 360,152 C348,192 346,222 358,258 C366,282 358,322 348,372 C342,402 337,424 332,440';
+
     panel.innerHTML =
         '<div class="ss-map-head"><span>Spatial Basin Footprint</span><span class="ss-map-coords">13.04°N · 80.20°E</span></div>' +
         '<div class="ss-map-canvas">' +
             '<svg viewBox="0 0 460 440" style="width:100%;height:auto;display:block;" aria-label="Chennai 6-station spatial rainfall schematic">' +
-                '<circle cx="220" cy="220" r="185" fill="none" stroke="' + ringStroke + '" stroke-width="1" stroke-dasharray="4 4"/>' +
-                '<circle cx="220" cy="220" r="120" fill="none" stroke="' + ringStroke + '" stroke-width="1" stroke-dasharray="4 4"/>' +
-                '<circle cx="220" cy="220" r="55" fill="none" stroke="' + ringStroke + '" stroke-width="1"/>' +
-                '<path d="M350,20 C342,110 335,200 332,290 C328,350 322,400 315,430" fill="none" stroke="' + coastStroke + '" stroke-width="2"/>' +
-                '<text x="362" y="210" fill="' + bayLabel + '" font-family="Red Hat Mono, monospace" font-size="10" letter-spacing="1">BAY OF BENGAL</text>' +
+                '<line x1="92" y1="0" x2="92" y2="440" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<line x1="184" y1="0" x2="184" y2="440" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<line x1="276" y1="0" x2="276" y2="440" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<line x1="0" y1="110" x2="460" y2="110" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<line x1="0" y1="220" x2="460" y2="220" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<line x1="0" y1="330" x2="460" y2="330" stroke="' + gridStroke + '" stroke-width="1"/>' +
+                '<path d="' + seaAreaPath + '" fill="' + seaFill + '" fill-opacity="' + seaOpacity + '"/>' +
+                '<path d="' + shelfPath + '" fill="none" stroke="' + coastStroke + '" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="3 5"/>' +
+                '<path d="' + coastPath + '" fill="none" stroke="' + coastStroke + '" stroke-width="2" stroke-linecap="round"/>' +
+                '<text x="404" y="218" text-anchor="middle" fill="' + bayLabel + '" font-family="Red Hat Mono, monospace" font-size="10" letter-spacing="1.4" transform="rotate(-82 404 218)">BAY OF BENGAL</text>' +
                 nodesMarkup +
             '</svg>' +
         '</div>' +
-        '<div class="ss-map-foot"><span>Ring radius scales with ' + windowText + ' accumulation</span><span class="ss-map-spread">' + spreadText + '</span></div>';
+        '<div class="ss-map-foot"><span>Chennai 6-station basin telemetry</span><span class="ss-map-spread">' + spreadText + '</span></div>';
 
     panel.querySelectorAll('.ss-svg-node[data-station-id]').forEach(function(node) {
         const stationId = node.dataset.stationId;
