@@ -1933,7 +1933,7 @@ if ('serviceWorker' in navigator) {
     </script>
     <title>KK Nagar Weather Station</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Red+Hat+Mono:wght@500;600&family=Outfit:wght@400;600;700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
     /* ☁️ E-INK LIGHT MODE (Anti-Glare / Matte)    */
     /* ========================================== */
@@ -3710,6 +3710,147 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
     .dashboard-nav-link.dashboard-mode-tile { min-height:50px; padding:7px 9px; font-size:12px; }
     .dashboard-nav-link .mode-icon { width:28px; height:28px; }
 }
+
+/* ================================================================
+   MONSOON TELEMETRY — SOFT BENTO & PLUVIOPHILE OVERHAUL
+   ================================================================ */
+:root {
+    --bg: #F6FAF8 !important;
+    --card: #FFFFFF !important;
+    --border: #BFC9BF !important;
+    --text: #181D1C !important;
+    --muted: #3F4941 !important;
+    --accent: #005230 !important;
+    --lbl-color: #3F4941 !important;
+    --line: #DBE5DB !important;
+    --glow: 0 2px 10px -4px rgba(24, 29, 28, 0.06) !important;
+}
+body.is-night {
+    --bg: #101413 !important;
+    --card: #0A0F0E !important;
+    --border: #3F4941 !important;
+    --text: #DFE3E1 !important;
+    --muted: #BFC9BF !important;
+    --accent: #86D8A5 !important;
+    --lbl-color: #BFC9BF !important;
+    --line: #262B2A !important;
+    --glow: none !important;
+}
+body {
+    font-family: 'Instrument Sans', sans-serif !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+}
+#station-title, .label, .pro-label {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+.main-val, .main-val span {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+}
+.cell-val, .pro-val, #ts, #mx, #mn, #mw, #mg, #r_rate, #mr, #rf, #h_val, #d_val, #r_month, #r_swm, #r_year, #sol, #uv {
+    font-family: 'Red Hat Mono', monospace !important;
+    font-variant-numeric: tabular-nums !important;
+}
+#page-dashboard .grid-system > .card {
+    border-radius: 20px !important;
+    border: 1px solid var(--border) !important;
+    border-top: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    box-shadow: var(--glow) !important;
+}
+.modular-cell {
+    border-radius: 12px !important;
+    background: #F0F4F2 !important;
+    border: none !important;
+}
+body.is-night .modular-cell {
+    background: #181D1C !important;
+}
+.tab-btn, .theme-btn {
+    font-family: 'Instrument Sans', sans-serif !important;
+    border-radius: 9999px !important;
+}
+.tab-btn.active, .theme-btn.active {
+    background: #005230 !important;
+    color: #FFFFFF !important;
+    border-color: #005230 !important;
+}
+body.is-night .tab-btn.active, body.is-night .theme-btn.active {
+    background: #86D8A5 !important;
+    color: #00391F !important;
+    border-color: #86D8A5 !important;
+}
+/* Pluviophile Rain Card Telemetry Strip */
+.pluvio-strip {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #F0F4F2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+body.is-night .pluvio-strip {
+    background: #181D1C;
+}
+.pluvio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.pluvio-tiers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+.pluvio-tier-bar {
+    height: 5px;
+    border-radius: 9999px;
+    background: #DFE3E1;
+    transition: background 180ms ease-out;
+}
+body.is-night .pluvio-tier-bar {
+    background: #262B2A;
+}
+.pluvio-tier-bar.is-lit {
+    background: #0369A1;
+}
+body.is-night .pluvio-tier-bar.is-lit {
+    background: #38BDF8;
+}
+.pluvio-tier-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+}
+.pluvio-nem-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: #DFE3E1;
+    overflow: hidden;
+}
+body.is-night .pluvio-nem-track {
+    background: #262B2A;
+}
+.pluvio-nem-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: #0369A1;
+    width: 0%;
+    transition: width 300ms ease-out;
+}
+body.is-night .pluvio-nem-fill {
+    background: #38BDF8;
+}
 </style>
 </head>
 <body>
@@ -3941,6 +4082,30 @@ body:not(.is-night).dashboard-layout-rain #page-dashboard .grid-system > .card:n
                         <div class="modular-cell">
                             <span class="cell-lbl">Yearly</span>
                             <span id="r_year" class="cell-val">--</span>
+                        </div>
+                    </div>
+
+                    <div class="pluvio-strip" aria-label="Rain intensity and seasonal progress">
+                        <div class="pluvio-row">
+                            <span>INTENSITY SCALE</span>
+                            <span id="pluvio-rate-label">Dry · 0.0 mm/h</span>
+                        </div>
+                        <div class="pluvio-tiers" id="pluvio-tiers">
+                            <div class="pluvio-tier-bar is-lit"></div>
+                            <div class="pluvio-tier-bar"></div>
+                            <div class="pluvio-tier-bar"></div>
+                            <div class="pluvio-tier-bar"></div>
+                            <div class="pluvio-tier-bar"></div>
+                        </div>
+                        <div class="pluvio-tier-labels">
+                            <span>Dry</span><span>Drizzle</span><span>Moderate</span><span>Heavy</span><span>Downpour</span>
+                        </div>
+                        <div class="pluvio-row" style="margin-top:4px;">
+                            <span id="pluvio-nem-label">NEM Seasonal Progress (850 mm normal)</span>
+                            <span id="pluvio-nem-pct">--%</span>
+                        </div>
+                        <div class="pluvio-nem-track">
+                            <div class="pluvio-nem-fill" id="pluvio-nem-fill"></div>
                         </div>
                     </div>
 
@@ -5125,6 +5290,44 @@ window.addEventListener('appinstalled', () => {
     installBanner.hidden = true;
     deferredInstallPrompt = null;
 });
+
+function syncPluviophileStrip() {
+    var rateEl = document.getElementById('r_rate');
+    var swmEl = document.getElementById('r_swm');
+    var rateLabel = document.getElementById('pluvio-rate-label');
+    var tiersEl = document.getElementById('pluvio-tiers');
+    var nemPctEl = document.getElementById('pluvio-nem-pct');
+    var nemFillEl = document.getElementById('pluvio-nem-fill');
+    if (rateEl && rateLabel && tiersEl) {
+        var rr = parseFloat(rateEl.textContent) || 0;
+        var tier = 1, label = 'Dry';
+        if (rr > 0 && rr < 2.5) { tier = 2; label = 'Drizzle'; }
+        else if (rr >= 2.5 && rr < 10) { tier = 3; label = 'Moderate'; }
+        else if (rr >= 10 && rr < 40) { tier = 4; label = 'Heavy'; }
+        else if (rr >= 40) { tier = 5; label = 'Downpour'; }
+        rateLabel.textContent = label + ' · ' + rr.toFixed(1) + ' mm/h';
+        var bars = tiersEl.querySelectorAll('.pluvio-tier-bar');
+        for (var i = 0; i < bars.length; i++) {
+            bars[i].classList.toggle('is-lit', i < tier);
+        }
+    }
+    if (swmEl && nemPctEl && nemFillEl) {
+        var nem = parseFloat(swmEl.textContent);
+        if (!isNaN(nem)) {
+            var pct = Math.min(100, Math.max(0, (nem / 850) * 100));
+            nemPctEl.textContent = pct.toFixed(1) + '%';
+            nemFillEl.style.width = pct.toFixed(1) + '%';
+        }
+    }
+}
+if (typeof MutationObserver !== 'undefined') {
+    var pluvioObs = new MutationObserver(syncPluviophileStrip);
+    ['r_rate', 'r_swm'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) pluvioObs.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+}
+syncPluviophileStrip();
 
 renderCurrentRoute();
 
