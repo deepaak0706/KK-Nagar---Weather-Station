@@ -3726,8 +3726,13 @@ body.is-night.station-summary-active {
     color: #DFE3E1 !important;
 }
 body.station-summary-active .container {
-    max-width: 1320px !important;
+    max-width: 1340px !important;
     padding: 0 !important;
+}
+body.station-summary-active #page-station-summary {
+    width: 100%;
+    max-width: 1340px;
+    margin: 0 auto;
 }
 body.station-summary-active .header {
     display: flex !important;
@@ -4870,9 +4875,9 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
             '</g>';
     }).join('');
 
-    const coastPath = 'M412,0 Q355,210 308,440';
+    const coastPath = 'M404,0 Q368,180 308,440';
     const seaAreaPath = coastPath + ' L460,440 L460,0 Z';
-    const shelfPath = 'M432,0 Q375,210 328,440';
+    const shelfPath = 'M424,0 Q388,180 328,440';
 
     panel.innerHTML =
         '<div class="ss-map-head"><span>Spatial Basin Footprint</span><span class="ss-map-coords">13.04°N · 80.20°E</span></div>' +
