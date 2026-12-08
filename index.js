@@ -3960,6 +3960,50 @@ body.station-summary-active .ss-svg-node:hover {
     opacity: 0.85;
 }
 
+/* Weather-field treatment: a calm geographic canvas with data-rich beacons. */
+body.station-summary-active .ss-map-canvas {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 78% 18%, rgba(14, 165, 233, 0.10), transparent 29%),
+        linear-gradient(145deg, #F7FAF8, #EEF5F1) !important;
+}
+body.is-night.station-summary-active .ss-map-canvas {
+    background:
+        radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.10), transparent 30%),
+        linear-gradient(145deg, #101716, #0B100F) !important;
+}
+body.station-summary-active .ss-map-canvas::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    pointer-events: none;
+    border: 1px solid rgba(0, 82, 48, 0.08);
+    border-radius: 10px;
+}
+body.is-night.station-summary-active .ss-map-canvas::after { border-color: rgba(134, 216, 165, 0.10); }
+body.station-summary-active .ss-map-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #53645B;
+    font-family: 'Red Hat Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+}
+body.is-night.station-summary-active .ss-map-key { color: #AAB8AF; }
+body.station-summary-active .ss-map-key i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #0284C7;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px #F59E0B;
+}
+body.is-night.station-summary-active .ss-map-key i { border-color: #38BDF8; box-shadow: inset 0 0 0 2px #FBBF24; }
+body.station-summary-active .ss-svg-node { filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.10)); }
+body.is-night.station-summary-active .ss-svg-node { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.42)); }
+
 /* 2x3 Ultra-Modern Bento Station Cards */
 body.station-summary-active #stationSummaryGrid {
     display: grid !important;
@@ -4857,30 +4901,42 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
             : '--';
         const isRaining = rateVal > 0;
         const isLeader = id === rainLeaderId && rainVal > 0;
-        const color = (isRaining || isLeader) ? accentRain : accentLive;
-        const outerR = isLeader ? 10.5 : 8.5;
-        const coreR = isLeader ? 5 : 4;
+        const temperatureNumber = Number(rec.temperature);
+        const tempColor = !Number.isFinite(temperatureNumber) ? textMuted
+            : temperatureNumber >= 34 ? '#E05252'
+            : temperatureNumber >= 30 ? '#E69A22'
+            : temperatureNumber >= 26 ? '#22A7C5'
+            : '#367CC3';
+        const rainColor = rainVal >= 50 ? '#7C3AED'
+            : rainVal >= 20 ? '#2563EB'
+            : rainVal > 0 ? accentRain
+            : (isNight ? '#62756B' : '#789087');
+        const outerR = isLeader ? 12 : 10;
+        const coreR = isLeader ? 5.5 : 4.5;
         const titleText = pos.label + (isLeader ? ' (#1)' : '');
-        const subText = rec.available === false
-            ? 'Offline'
-            : (tempVal + ', ' + rainVal.toFixed(1) + ' mm');
         const textX = pos.textX || pos.x;
         const anchor = pos.anchor || 'middle';
+        const subMarkup = rec.available === false
+            ? '<text x="' + textX + '" y="' + pos.subY + '" text-anchor="' + anchor + '" fill="' + textMuted + '" font-family="Red Hat Mono, monospace" font-size="10" font-weight="600">Offline</text>'
+            : '<text x="' + textX + '" y="' + pos.subY + '" text-anchor="' + anchor + '" font-family="Red Hat Mono, monospace" font-size="10" font-weight="600"><tspan fill="' + tempColor + '">' + tempVal + '</tspan><tspan fill="' + textMuted + '"> · </tspan><tspan fill="' + rainColor + '">' + rainVal.toFixed(1) + ' mm</tspan></text>';
 
         return '<g class="ss-svg-node" data-station-id="' + id + '" role="button" tabindex="0" aria-label="Open ' + pos.label + ' dashboard">' +
-            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + outerR + '" fill="' + color + '" fill-opacity="0.14" stroke="' + color + '" stroke-width="' + (isLeader ? '1.5' : '1.1') + '"/>' +
-            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + coreR + '" fill="' + color + '"/>' +
-            '<text x="' + textX + '" y="' + pos.labelY + '" text-anchor="' + anchor + '" fill="' + ((isRaining || isLeader) ? color : textMain) + '" font-family="Plus Jakarta Sans, sans-serif" font-size="' + (isLeader ? '13' : '12') + '" font-weight="' + (isLeader ? '700' : '600') + '">' + titleText + '</text>' +
-            '<text x="' + textX + '" y="' + pos.subY + '" text-anchor="' + anchor + '" fill="' + ((isRaining || isLeader) ? color : textMuted) + '" font-family="Red Hat Mono, monospace" font-size="11" font-weight="' + (isLeader ? '600' : '500') + '">' + subText + '</text>' +
+            (isLeader ? '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + (outerR + 5) + '" fill="none" stroke="' + rainColor + '" stroke-width="1" stroke-opacity="0.32" stroke-dasharray="2 3"/>' : '') +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + outerR + '" fill="' + rainColor + '" fill-opacity="0.10" stroke="' + rainColor + '" stroke-width="' + (isLeader ? '1.7' : '1.25') + '"/>' +
+            '<circle cx="' + pos.x + '" cy="' + pos.y + '" r="' + coreR + '" fill="' + tempColor + '" stroke="' + (isNight ? '#0A0F0E' : '#FFFFFF') + '" stroke-width="1.5"/>' +
+            '<text x="' + textX + '" y="' + pos.labelY + '" text-anchor="' + anchor + '" fill="' + textMain + '" font-family="Plus Jakarta Sans, sans-serif" font-size="' + (isLeader ? '13' : '12') + '" font-weight="' + (isLeader ? '700' : '600') + '">' + titleText + '</text>' +
+            subMarkup +
             '</g>';
     }).join('');
 
-    const coastPath = 'M404,0 Q368,180 308,440';
+    // Chennai's coast is almost north–south in this local view. The prior
+    // diagonal was geographically distracting, especially on wide screens.
+    const coastPath = 'M394,0 C386,84 382,166 371,250 C363,316 354,382 347,440';
     const seaAreaPath = coastPath + ' L460,440 L460,0 Z';
-    const shelfPath = 'M424,0 Q388,180 328,440';
+    const shelfPath = 'M425,0 C417,84 413,166 402,250 C394,316 385,382 378,440';
 
     panel.innerHTML =
-        '<div class="ss-map-head"><span>Spatial Basin Footprint</span><span class="ss-map-coords">13.04°N · 80.20°E</span></div>' +
+        '<div class="ss-map-head"><span>Chennai Weather Field</span><span class="ss-map-coords">13.04°N · 80.20°E</span></div>' +
         '<div class="ss-map-canvas">' +
             '<svg viewBox="0 0 460 440" style="width:100%;height:auto;display:block;" aria-label="Chennai 6-station spatial rainfall schematic">' +
                 '<line x1="92" y1="0" x2="92" y2="440" stroke="' + gridStroke + '" stroke-width="1"/>' +
@@ -4892,11 +4948,11 @@ function renderStationSummaryMap(recordsByStation, rainLeaderId, rainfallFn) {
                 '<path d="' + seaAreaPath + '" fill="' + seaFill + '" fill-opacity="' + seaOpacity + '"/>' +
                 '<path d="' + shelfPath + '" fill="none" stroke="' + coastStroke + '" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="3 5"/>' +
                 '<path d="' + coastPath + '" fill="none" stroke="' + coastStroke + '" stroke-width="2" stroke-linecap="round"/>' +
-                '<text x="404" y="218" text-anchor="middle" fill="' + bayLabel + '" font-family="Red Hat Mono, monospace" font-size="10" letter-spacing="1.4" transform="rotate(-82 404 218)">BAY OF BENGAL</text>' +
+                '<text x="423" y="220" text-anchor="middle" fill="' + bayLabel + '" font-family="Red Hat Mono, monospace" font-size="10" letter-spacing="1.4" transform="rotate(-88 423 220)">BAY OF BENGAL</text>' +
                 nodesMarkup +
             '</svg>' +
         '</div>' +
-        '<div class="ss-map-foot"><span>Temperature Range</span><span class="ss-map-spread">' + spreadText + '</span></div>';
+        '<div class="ss-map-foot"><span class="ss-map-key"><i></i> Temperature core · Rain ring</span><span class="ss-map-spread">' + spreadText + '</span></div>';
 
     panel.querySelectorAll('.ss-svg-node[data-station-id]').forEach(function(node) {
         const stationId = node.dataset.stationId;
